@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Generator Laporan PWK Cilegon</title>
+    <title>Fleet Report Generator - PWK Cilegon</title>
 	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- =====================================================
@@ -379,6 +379,42 @@ h1 {
                 grid-template-columns: 1fr 1fr;
             }
         }
+		
+.app-footer {
+    text-align: center;
+    padding: 25px 15px 20px;
+    margin-top: 30px;
+    color: #a0a8b5;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.footer-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, #64748b, #38bdf8);
+    margin: 0 auto 18px;
+    border-radius: 2px;
+}
+
+.footer-brand {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #7dd3fc;
+    margin-bottom: 8px;
+}
+
+.footer-copyright {
+    color: #cbd5e1;
+    margin-bottom: 5px;
+}
+
+.footer-version {
+    font-size: 10px;
+    color: #64748b;
+}
+
     </style>
 </head>
 
@@ -405,11 +441,11 @@ h1 {
          3. JUDUL APLIKASI
     ====================================================== -->
 
-    <h1>Laporan Harian Armada PWK Cilegon</h1>
+    <h1>Daily Report - PWK Cilegon</h1>
 
     <p>
-        Input data unit muat,
-        lalu generate laporan siap salin ke WhatsApp.
+        Input data seluruh unit muat balen,
+        lalu generate dan laporan siap salin ke WhatsApp.
     </p>
 
 
@@ -2074,6 +2110,15 @@ window.logoutSupabase = async function () {
     await loadMasters();
 })();
     </script>
+
+<footer class="app-footer">
+    <div class="footer-divider"></div>
+    <div class="footer-brand">DEVELOPED FOR PWK CILEGON</div>
+    <div class="footer-copyright">
+        © 2026 dwinandaayudama. All Rights Reserved.
+    </div>
+    <div class="footer-version">Fleet Report Generator</div>
+</footer>
 
 </body>
 </html>

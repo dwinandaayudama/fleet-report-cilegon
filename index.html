@@ -421,25 +421,33 @@ h1 {
 
     <div class="card">
 
-        <details class="masterpanel">
+        <details class="masterpanel" id="masterDetails">
 
-            <summary>
-                <strong>⚙️ Pengaturan Master Data</strong>
-                - Klik untuk membuka
-            </summary>
+    <summary>
+        <strong>⚙️ Pengaturan Master Data</strong>
+        - Klik untuk membuka
+    </summary>
 
-            <div class="mastercontent">
+    <div class="mastercontent">
 
-                <h2>Master Data</h2>
+        <h2>Master Data</h2>
 
-                <p class="note">
-                    Tambahkan daftar Unit, Driver, Customer, dan Kota di sini.
-                    Data tersimpan di IndexedDB browser lokal.
-                    Data master tersedia pada dropdown laporan.
-                </p>
+        <p class="note">
+            Data tersimpan di Supabase Cloud.
+            Login diperlukan untuk menambah, menghapus,
+            backup, dan restore Master Data.
+            Data master tersedia pada dropdown laporan.
+        </p>
 
-                
-<div class="mastergrid">
+        <!-- Pesan jika belum login -->
+        <div id="masterLockMsg">
+            🔒 Silakan login untuk mengakses pengaturan Master Data.
+        </div>
+
+        <!-- Semua fitur pengelolaan Master Data -->
+        <div id="masterAdminContent" style="display:none;">
+
+            <div class="mastergrid">
 
     <!-- MASTER UNIT -->
     <details class="masterbox">
@@ -547,12 +555,14 @@ h1 {
 
                 </div>
 
-                <p id="dbmsg"></p>
+            
 
-            </div>
-        </details>
+            <p id="dbmsg"></p>
+
+        </div>
 
     </div>
+</details>
 
 
     <!-- =====================================================
@@ -723,7 +733,52 @@ h1 {
     ====================================================== -->
 
     <script>
+aasync function updateMasterAccess() {
+    try {
+        const { data, error } =
+            await window.supabaseClient.auth.getSession();
 
+        if (error) throw error;
+
+        const isLoggedIn = !!data.session;
+
+        document.getElementById('masterAdminContent').style.display =
+            isLoggedIn ? 'block' : 'none';
+
+        document.getElementById('masterLockMsg').style.display =
+            isLoggedIn ? 'none' : 'block';
+
+        if (!isLoggedIn) {
+            document.getElementById('masterDetails').open = false;
+        }
+
+        return isLoggedIn;
+
+    } catch (error) {
+        console.error('Gagal mengecek session:', error);
+
+        document.getElementById('masterAdminContent').style.display =
+            'none';
+
+        document.getElementById('masterLockMsg').style.display =
+            'block';
+
+        return false;
+    }
+}
+
+async function requireLogin() {
+    const { data, error } =
+        await window.supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+        alert('Silakan login untuk mengelola Master Data.');
+        await updateMasterAccess();
+        return false;
+    }
+
+    return true;
+}
         // =====================================================
         // 10.1 VARIABEL DAN PENGATURAN AWAL
         // =====================================================
@@ -765,43 +820,22 @@ window.supabaseClient = window.supabase.createClient(
             cities: []
         };
 
-        // Pengaturan database IndexedDB.
-        const DB_NAME = 'FleetReportMasterDB';
-        const DB_VERSION = 1;
-        const STORE = 'masters';
-
 
 
 async function loginSupabase() {
-	async function logoutSupabase() {
-    const { error } = await window.supabaseClient.auth.signOut();
-
-    if (error) {
-        document.getElementById('authMsg').textContent =
-            'Logout gagal: ' + error.message;
-        return;
-    }
-
-    document.getElementById('authMsg').textContent =
-        'Berhasil logout.';
-}
     const authMsg = document.getElementById('authMsg');
 
     authMsg.textContent = 'Sedang mencoba login...';
 
     try {
-        if (!window.supabase) {
-            authMsg.textContent = 'Library Supabase gagal dimuat!';
-            return;
-        }
-
         const email = document.getElementById('loginEmail').value.trim();
         const password = document.getElementById('loginPassword').value;
 
-        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-            email: email,
-            password: password
-        });
+        const { data, error } =
+            await window.supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
 
         if (error) {
             authMsg.textContent = 'Login gagal: ' + error.message;
@@ -809,8 +843,10 @@ async function loginSupabase() {
         }
 
         authMsg.textContent = 'Login berhasil!';
+await loadMasters();
+await updateMasterAccess();
 
-        await loadMasters();
+document.getElementById('masterDetails').open = true;
 
     } catch (error) {
         authMsg.textContent = 'Terjadi error: ' + error.message;
@@ -906,40 +942,23 @@ async function loginSupabase() {
         
         // Memuat seluruh Master Data dari Supabase Cloud.
         async function loadMasters() {
-
-            try {
-
-                const { data: sessionData, error: sessionError } =
-                    await window.supabaseClient.auth.getSession();
-
-                if (sessionError) {
-                    throw sessionError;
-                }
-
-                if (!sessionData.session) {
-                    dbmsg.textContent =
-                        'Silakan login Supabase terlebih dahulu.';
-                    return;
-                }
-
-                for (let key of Object.keys(masters)) {
-                    masters[key] = await dbGet(key);
-                }
-
-                renderMasterLists();
-                refreshDropdowns();
-
-                dbmsg.textContent =
-                    'Master Data berhasil dimuat dari Supabase Cloud.';
-
-            } catch (error) {
-
-                dbmsg.textContent =
-                    'Gagal memuat Master Data: ' + error.message;
-
-                console.error(error);
-            }
+    try {
+        for (const key of Object.keys(masters)) {
+            masters[key] = await dbGet(key);
         }
+
+        renderMasterLists();
+        refreshDropdowns();
+
+        dbmsg.textContent =
+            'Master Data berhasil dimuat dari Supabase Cloud.';
+    } catch (error) {
+        dbmsg.textContent =
+            'Gagal memuat Master Data: ' + error.message;
+
+        console.error(error);
+    }
+}
 
 
 
@@ -959,55 +978,46 @@ async function loginSupabase() {
         
         // Menambahkan data baru ke Master Data Supabase.
         async function addMaster(key, inputId) {
+    if (!await requireLogin()) return;
 
-            let input = document.getElementById(inputId);
-            let value = clean(input.value);
+    let input = document.getElementById(inputId);
+    let value = clean(input.value);
 
-            if (!value) {
-                alert('Isi data terlebih dahulu.');
-                return;
-            }
+    if (!value) {
+        alert('Isi data terlebih dahulu.');
+        return;
+    }
 
-            let exists = masters[key].some(item =>
-                item.toLowerCase() === value.toLowerCase()
-            );
+    let exists = masters[key].some(item =>
+        item.toLowerCase() === value.toLowerCase()
+    );
 
-            if (exists) {
-                alert('Data sudah ada di master.');
-                return;
-            }
+    if (exists) {
+        alert('Data sudah ada di master.');
+        return;
+    }
 
-            try {
+    try {
+        let updated = [...masters[key], value];
 
-                // Buat daftar baru tanpa mengubah daftar saat ini.
-                let updated = [...masters[key], value];
+        updated.sort((a, b) => a.localeCompare(b, 'id'));
 
-                updated.sort((a, b) =>
-                    a.localeCompare(b, 'id')
-                );
+        await dbSet(key, updated);
 
-                // Simpan ke Supabase terlebih dahulu.
-                await dbSet(key, updated);
+        masters[key] = updated;
+        input.value = '';
 
-                // Perbarui data lokal setelah cloud berhasil.
-                masters[key] = updated;
+        renderMasterLists();
+        refreshDropdowns();
 
-                input.value = '';
+        dbmsg.textContent =
+            masterNames[key] + ' berhasil disimpan ke Supabase.';
 
-                renderMasterLists();
-                refreshDropdowns();
-
-                dbmsg.textContent =
-                    masterNames[key] + ' berhasil disimpan ke Supabase.';
-
-            } catch (error) {
-
-                dbmsg.textContent =
-                    'Gagal menyimpan: ' + error.message;
-
-                console.error(error);
-            }
-        }
+    } catch (error) {
+        dbmsg.textContent = 'Gagal menyimpan: ' + error.message;
+        console.error(error);
+    }
+}
 
 
 
@@ -1015,41 +1025,31 @@ async function loginSupabase() {
         
         // Menghapus data Master Data dari Supabase.
         async function deleteMaster(key, value) {
+    if (!await requireLogin()) return;
 
-            let confirmed = confirm(
-                'Hapus ' + value + ' dari Master ' + masterNames[key] + '?'
-            );
+    let confirmed = confirm(
+        'Hapus ' + value + ' dari Master ' + masterNames[key] + '?'
+    );
 
-            if (!confirmed) {
-                return;
-            }
+    if (!confirmed) return;
 
-            try {
+    try {
+        let updated = masters[key].filter(item => item !== value);
 
-                let updated = masters[key].filter(item =>
-                    item !== value
-                );
+        await dbSet(key, updated);
 
-                // Simpan perubahan ke cloud.
-                await dbSet(key, updated);
+        masters[key] = updated;
 
-                // Perbarui daftar lokal setelah cloud berhasil.
-                masters[key] = updated;
+        renderMasterLists();
+        refreshDropdowns();
 
-                renderMasterLists();
-                refreshDropdowns();
+        dbmsg.textContent = 'Data berhasil dihapus dari Supabase.';
 
-                dbmsg.textContent =
-                    'Data berhasil dihapus dari Supabase.';
-
-            } catch (error) {
-
-                dbmsg.textContent =
-                    'Gagal menghapus data: ' + error.message;
-
-                console.error(error);
-            }
-        }
+    } catch (error) {
+        dbmsg.textContent = 'Gagal menghapus data: ' + error.message;
+        console.error(error);
+    }
+}
 
 
 
@@ -1898,47 +1898,44 @@ async function loginSupabase() {
         // =====================================================
 
         async function exportDB() {
+    if (!await requireLogin()) return;
 
-            let backup = {
+    try {
+        // Ambil data terbaru langsung dari cloud.
+        let backupMasters = {};
 
-                app: 'Generator Laporan Armada',
-
-                version: 1,
-
-                exportedAt: new Date().toISOString(),
-
-                masters: masters
-
-            };
-
-
-            // Mengubah data menjadi file JSON.
-            let blob = new Blob(
-                [JSON.stringify(backup, null, 2)],
-                {
-                    type: 'application/json'
-                }
-            );
-
-
-            // Membuat link download sementara.
-            let url = URL.createObjectURL(blob);
-
-            let link = document.createElement('a');
-
-            link.href = url;
-            link.download = 'backup_master_armada.json';
-
-            link.click();
-
-
-            // Hapus URL sementara.
-            URL.revokeObjectURL(url);
-
-            dbmsg.textContent =
-                'Backup JSON berhasil dibuat.';
-
+        for (const key of Object.keys(masters)) {
+            backupMasters[key] = await dbGet(key);
         }
+
+        let backup = {
+            app: 'Generator Laporan Armada',
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            masters: backupMasters
+        };
+
+        let blob = new Blob(
+            [JSON.stringify(backup, null, 2)],
+            { type: 'application/json' }
+        );
+
+        let url = URL.createObjectURL(blob);
+        let link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'backup_master_armada.json';
+        link.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        dbmsg.textContent = 'Backup JSON berhasil dibuat.';
+
+    } catch (error) {
+        dbmsg.textContent = 'Gagal backup: ' + error.message;
+        console.error(error);
+    }
+}
 
 
         // =====================================================
@@ -1948,117 +1945,130 @@ async function loginSupabase() {
 
         async function importDB(event) {
 
-            let file = event.target.files[0];
-
-            if (!file) {
-                return;
-            }
-
-
-            try {
-
-                // Membaca isi file.
-                let data = JSON.parse(
-                    await file.text()
-                );
-
-
-                // Memastikan file memiliki struktur Master Data.
-                if (!data.masters) {
-
-                    throw new Error(
-                        'Format file tidak sesuai.'
-                    );
-
-                }
-
-
-                // Restore setiap kategori Master Data.
-                for (let key of Object.keys(masters)) {
-
-                    let items = data.masters[key];
-
-                    if (!Array.isArray(items)) {
-
-                        throw new Error(
-                            'Data ' + key + ' tidak valid.'
-                        );
-
-                    }
-
-
-                    // Bersihkan data dan hapus duplikat.
-                    masters[key] = [
-                        ...new Set(
-                            items.map(clean).filter(Boolean)
-                        )
-                    ];
-
-
-                    // Urutkan berdasarkan abjad.
-                    masters[key].sort((a, b) =>
-                        a.localeCompare(b, 'id')
-                    );
-
-
-                    // Simpan ke database.
-                    await dbSet(
-                        key,
-                        masters[key]
-                    );
-
-                }
-
-
-                // Perbarui tampilan.
-                renderMasterLists();
-                refreshDropdowns();
-
-                dbmsg.textContent =
-                    'Master data berhasil di-restore dari file JSON.';
-
-
-            } catch (error) {
-
-                alert(
-                    'Gagal restore: ' + error.message
-                );
-
-            } finally {
-
-                // Reset file picker agar file yang sama
-                // dapat dipilih kembali jika diperlukan.
-                event.target.value = '';
-
-            }
-
-        }
-
-
-        // =====================================================
-        // 10.15 SAAT HALAMAN PERTAMA KALI DIBUKA
-        // =====================================================
-
-        // Isi tanggal hari ini.
-        document.getElementById('date').value =
-            new Date().toISOString().slice(0, 10);
-
-
-        // Muat Master Data dari database.
-        loadMasters();
-
-window.logoutSupabase = async function () {
-    const { error } = await window.supabaseClient.auth.signOut();
-
-    if (error) {
-        document.getElementById('authMsg').textContent =
-            'Logout gagal: ' + error.message;
+           async function importDB(event) {
+    if (!await requireLogin()) {
+        event.target.value = '';
         return;
     }
 
-    document.getElementById('authMsg').textContent =
-        'Berhasil logout.';
+    let file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        let data = JSON.parse(await file.text());
+
+        if (!data.masters || typeof data.masters !== 'object') {
+            throw new Error('Format file tidak sesuai.');
+        }
+
+        // Validasi seluruh data terlebih dahulu.
+        let importedMasters = {};
+
+        for (const key of Object.keys(masters)) {
+            let items = data.masters[key];
+
+            if (!Array.isArray(items)) {
+                throw new Error('Data ' + key + ' tidak valid.');
+            }
+
+            importedMasters[key] = [
+                ...new Set(items.map(clean).filter(Boolean))
+            ];
+
+            importedMasters[key].sort((a, b) =>
+                a.localeCompare(b, 'id')
+            );
+        }
+
+        let confirmed = confirm(
+            'Restore akan menyelaraskan seluruh Master Data cloud ' +
+            'dengan isi file backup. Data cloud yang tidak ada ' +
+            'dalam file dapat terhapus. Lanjutkan?'
+        );
+
+        if (!confirmed) return;
+
+        // Terapkan setelah semua data lolos validasi.
+        for (const key of Object.keys(masters)) {
+            await dbSet(key, importedMasters[key]);
+            masters[key] = importedMasters[key];
+        }
+
+        renderMasterLists();
+        refreshDropdowns();
+
+        dbmsg.textContent =
+            'Master Data berhasil di-restore dari file JSON.';
+
+    } catch (error) {
+        alert('Gagal restore: ' + error.message);
+        console.error(error);
+
+    } finally {
+        event.target.value = '';
+    }
+}
+
+
+        // =====================================================
+// 10.15 SAAT HALAMAN PERTAMA KALI DIBUKA
+// =====================================================
+
+// Isi tanggal hari ini.
+document.getElementById('date').value =
+    new Date().toISOString().slice(0, 10);
+
+
+// Logout Supabase.
+window.logoutSupabase = async function () {
+    const authMsg = document.getElementById('authMsg');
+
+    try {
+        const { error } =
+            await window.supabaseClient.auth.signOut();
+
+        if (error) {
+            authMsg.textContent =
+                'Logout gagal: ' + error.message;
+            return;
+        }
+
+        masters = {
+            units: [],
+            drivers: [],
+            companies: [],
+            cities: []
+        };
+
+        renderMasterLists();
+        refreshDropdowns();
+
+        await updateMasterAccess();
+
+        authMsg.textContent =
+            'Berhasil logout. Memuat ulang halaman...';
+
+        dbmsg.textContent =
+            'Login diperlukan untuk mengakses Master Data.';
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 500);
+
+    } catch (error) {
+        authMsg.textContent =
+            'Logout gagal: ' + error.message;
+
+        console.error(error);
+    }
 };
+
+
+// Inisialisasi saat halaman dibuka.
+(async function initApp() {
+    await updateMasterAccess();
+    await loadMasters();
+})();
     </script>
 
 </body>

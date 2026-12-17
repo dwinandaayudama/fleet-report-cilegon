@@ -805,6 +805,18 @@ async function loginSupabase() {
         console.error(error);
     }
 }
+		async function logoutSupabase() {
+    const { error } = await window.supabaseClient.auth.signOut();
+
+    if (error) {
+        document.getElementById('authMsg').textContent =
+            'Logout gagal: ' + error.message;
+        return;
+    }
+
+    document.getElementById('authMsg').textContent =
+        'Berhasil logout.';
+}
 
 
         // =====================================================

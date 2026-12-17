@@ -591,7 +591,7 @@ h1 {
                 <input
                     id="date"
                     type="date"
-					onclick="this.showPicker()"
+					onclick="if (this.showPicker) this.showPicker()"
 					style="cursor: pointer;"
                 >
 				
@@ -733,7 +733,7 @@ h1 {
     ====================================================== -->
 
     <script>
-aasync function updateMasterAccess() {
+async function updateMasterAccess() {
     try {
         const { data, error } =
             await window.supabaseClient.auth.getSession();
@@ -1943,7 +1943,7 @@ document.getElementById('masterDetails').open = true;
         // Mengambil Master Data dari file backup JSON.
         // =====================================================
 
-        async function importDB(event) {
+        
 
            async function importDB(event) {
     if (!await requireLogin()) {
@@ -2004,7 +2004,7 @@ document.getElementById('masterDetails').open = true;
         alert('Gagal restore: ' + error.message);
         console.error(error);
 
-    } finally {
+        } finally {
         event.target.value = '';
     }
 }
@@ -2015,8 +2015,12 @@ document.getElementById('masterDetails').open = true;
 // =====================================================
 
 // Isi tanggal hari ini.
+const today = new Date();
+
 document.getElementById('date').value =
-    new Date().toISOString().slice(0, 10);
+    today.getFullYear() + '-' +
+    String(today.getMonth() + 1).padStart(2, '0') + '-' +
+    String(today.getDate()).padStart(2, '0');
 
 
 // Logout Supabase.

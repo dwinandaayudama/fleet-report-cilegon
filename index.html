@@ -396,7 +396,7 @@ h1 {
            placeholder="Password akun Supabase">
 
     <button onclick="loginSupabase()">LOGIN</button>
-    <button class="alt" onclick="logoutSupabase()">LOGOUT</button>
+    <button class="alt" onclick="window.logoutSupabase()">LOGOUT</button>
 
     <p id="authMsg"></p>
 </div>
@@ -773,6 +773,18 @@ window.supabaseClient = window.supabase.createClient(
 
 
 async function loginSupabase() {
+	async function logoutSupabase() {
+    const { error } = await window.supabaseClient.auth.signOut();
+
+    if (error) {
+        document.getElementById('authMsg').textContent =
+            'Logout gagal: ' + error.message;
+        return;
+    }
+
+    document.getElementById('authMsg').textContent =
+        'Berhasil logout.';
+}
     const authMsg = document.getElementById('authMsg');
 
     authMsg.textContent = 'Sedang mencoba login...';
@@ -805,18 +817,7 @@ async function loginSupabase() {
         console.error(error);
     }
 }
-		async function logoutSupabase() {
-    const { error } = await window.supabaseClient.auth.signOut();
-
-    if (error) {
-        document.getElementById('authMsg').textContent =
-            'Logout gagal: ' + error.message;
-        return;
-    }
-
-    document.getElementById('authMsg').textContent =
-        'Berhasil logout.';
-}
+		
 
 
         // =====================================================
@@ -2046,7 +2047,18 @@ async function loginSupabase() {
         // Muat Master Data dari database.
         loadMasters();
 
+window.logoutSupabase = async function () {
+    const { error } = await window.supabaseClient.auth.signOut();
 
+    if (error) {
+        document.getElementById('authMsg').textContent =
+            'Logout gagal: ' + error.message;
+        return;
+    }
+
+    document.getElementById('authMsg').textContent =
+        'Berhasil logout.';
+};
     </script>
 
 </body>

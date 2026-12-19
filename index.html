@@ -114,14 +114,7 @@ h1 {
 			color: #cacccf;
 		}
 			
-            .mainrow,
-            .simple,
-            .row,
-            .grid,
-            .mastergrid {
-                grid-template-columns: 1fr 1fr;
-				border-radius: 8px;
-            }
+            
 
             .head {
                 flex-wrap: wrap;
@@ -285,8 +278,8 @@ h1 {
 		}
 
         button.del {
-            background: #fee2e2;
-            color: #991b1b;
+            background: #DC3545;
+            color: #1B1E24;
         }
 
         /* ---------- Header menu laporan ---------- */
@@ -340,7 +333,7 @@ h1 {
 
         .masterpanel summary {
             cursor: pointer;
-            color: #334155;
+            color: #8B949E;
             font-weight: 600;
         }
 
@@ -446,7 +439,7 @@ h1 {
     min-height: 41px;
     cursor: pointer;
     border-bottom: 1px solid #eee;
-	color: #8B949E;
+	color: #E2E8F0;
 }
 
 .search-option:hover {
@@ -458,7 +451,7 @@ h1 {
 
         .search-empty {
             padding: 10px;
-            color: #64748b;
+            color: #7A7D8A;
             font-size: 13px;
         }
 
@@ -552,6 +545,75 @@ h1 {
 @media (max-width: 700px) {
     .row.is-collapsed {
         grid-template-columns: 1fr auto auto;
+    }
+}
+
+		/* ========================================
+   MOBILE LAYOUT - SINGLE COLUMN
+======================================== */
+@media (max-width: 700px) {
+
+    /* Cegah elemen melebar keluar dari card */
+    .card,
+    .rows,
+    .row {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Setiap row menjadi card input vertikal */
+    .row.mainrow,
+    .row.simple {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+
+        width: 100%;
+        margin: 10px 0;
+        padding: 12px;
+
+        box-sizing: border-box;
+    }
+
+    /* Semua elemen input memenuhi lebar row */
+    .row.mainrow input,
+    .row.mainrow select,
+    .row.mainrow textarea,
+    .row.simple input,
+    .row.simple select,
+    .row.simple textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Master Data menjadi satu kolom */
+    .mastergrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Input Master Data */
+    .mastergrid input,
+    .mastergrid select,
+    .mastergrid textarea {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Tombol Master Data di bawah input */
+    .mastergrid button {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 }
 
@@ -953,7 +1015,7 @@ h1 {
 .footer-version {
     font-size: 10px;
     color: #64748b;
-}
+}*
 
     </style>
 </head>
@@ -1690,7 +1752,7 @@ document.getElementById('masterDetails').open = true;
             input.autocomplete = 'off';
 
             input.placeholder =
-                'Ketik atau klik untuk memilih ' + masterNames[key];
+                'Input data ' + masterNames[key];
 
             input.value = value || '';
 
@@ -1765,6 +1827,29 @@ document.getElementById('masterDetails').open = true;
 
             // Dropdown memfilter data saat mengetik.
             input.addEventListener('input', showOptions);
+
+			// Enter memilih opsi paling atas pada dropdown.
+			input.addEventListener('keydown', function(event) {
+			    if (event.key !== 'Enter') return;
+
+    			const firstOption = popup.querySelector('.search-option');
+
+    			// Pilih hanya jika dropdown sedang terbuka dan ada hasil.
+    			if (
+        			popup.style.display === 'block' &&
+        			firstOption
+    			) {
+        			event.preventDefault();
+
+        		// Gunakan event mousedown yang sudah menangani pemilihan opsi.
+        			firstOption.dispatchEvent(
+            			new MouseEvent('mousedown', {
+                			bubbles: true,
+                			cancelable: true
+            			})
+        			);
+    				}
+			});
 
 
             // Tutup dropdown ketika fokus keluar.
@@ -2692,7 +2777,37 @@ window.logoutSupabase = async function () {
     }
 };
 
+// Enter untuk memproses login Supabase.
+['loginEmail', 'loginPassword'].forEach(id => {
+    const input = document.getElementById(id);
 
+    input.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            loginSupabase();
+        }
+    });
+});		
+
+// Enter untuk menambahkan Master Data.
+const masterInputs = [
+    ['newUnit', 'units'],
+    ['newDriver', 'drivers'],
+    ['newCompany', 'companies'],
+    ['newCity', 'cities']
+];
+
+masterInputs.forEach(([inputId, key]) => {
+    const input = document.getElementById(inputId);
+
+    input.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addMaster(key, inputId);
+        }
+    });
+});
+		
 // Inisialisasi saat halaman dibuka.
 (async function initApp() {
     await updateMasterAccess();

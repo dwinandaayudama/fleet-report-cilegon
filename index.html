@@ -16,13 +16,25 @@
          Bagian ini mengatur warna, ukuran, dan layout.
     ====================================================== -->
     <style>
-        /* ---------- Warna utama ---------- */
+/* ---------- Warna utama ---------- */
         :root {
             --blue: #2563eb;
-            --ink: #172033;
+            --ink: #FFF;
             --muted: #64748b;
-            --line: #dbe2ea;
+            --line: #F9FAFB;
             --bg: #f3f6fa;
+			--bgr: rgba(30, 30, 36, 0.72);
+			
+			--phone: /* Cahaya jingga hangat di bagian tengah-atas */
+			radial-gradient(circle at 46% 35%, rgba(245, 166, 91, 0.85) 0%, rgba(245, 166, 91, 0) 32%),
+			/* Lengkungan ungu cerah di tengah */
+			radial-gradient(ellipse at 35% 55%, rgba(98, 38, 168, 0.9) 0%, rgba(98, 38, 168, 0) 55%),
+			/* Gelombang biru indigo di sisi kiri */
+			radial-gradient(circle at 15% 40%, #1b1768 0%, rgba(27, 23, 104, 0) 65%),
+			/* Sapuan ungu gelap di sudut kanan bawah */
+			radial-gradient(circle at 85% 80%, rgba(56, 28, 112, 0.7) 0%, rgba(8, 8, 26, 0) 60%);
+				
+			--glass: /*rgb(192 178 131 / 30%)*/ #1F2937;
         }
 
         /* ---------- Pengaturan umum ---------- */
@@ -32,10 +44,26 @@
 
         body {
             font: 16px Arial, sans-serif;
-            background: url('web background.jpg');
+            /*background: var(--bgr);
 			background-size:100%;
-			background-repeat: no-repeat;
+			background-repeat: no-repeat;*/
 			background-attachment: fixed;
+			background-color: #08081a;
+			background-image: 
+			/* Cahaya jingga hangat di bagian tengah-atas */
+			radial-gradient(circle at 46% 35%, rgba(245, 166, 91, 0.85) 0%, rgba(245, 166, 91, 0) 32%),
+			/* Lengkungan ungu cerah di tengah */
+			radial-gradient(ellipse at 35% 55%, rgba(98, 38, 168, 0.9) 0%, rgba(98, 38, 168, 0) 55%),
+			/* Gelombang biru indigo di sisi kiri */
+			radial-gradient(circle at 15% 40%, #1b1768 0%, rgba(27, 23, 104, 0) 65%),
+			/* Sapuan ungu gelap di sudut kanan bawah */
+			radial-gradient(circle at 85% 80%, rgba(56, 28, 112, 0.7) 0%, rgba(8, 8, 26, 0) 60%);
+			background-size: cover;
+			background-position: center;
+			background-repeat: no-repeat;
+			/*display: flex;*/
+			align-items: center;
+			justify-content: center;
             color: var(--ink);
             max-width: 1100px;
             margin: 22px auto;
@@ -44,11 +72,11 @@
 
         h1 {
             font-size: 25px;
-			color: #7dd3fc;
+			color: #FFF;
         }
 		
 		p	{
-			color: #cacccf;
+			color: #8B949E;
 		}
 
         h2 {
@@ -59,14 +87,81 @@
         h3 {
             font-size: 16px;
         }
+		
+		/* ---------- Tampilan HP / tablet ---------- */
+        @media (max-width: 700px) {
+		body {
+    background: #08081a;
+    position: relative;
+    isolation: isolate;
+}
+		body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: var(--phone);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    z-index: -1;
+}
+h1 {
+            font-size: 25px;
+			color: #7dd3fc;
+        }
+		
+		p	{
+			color: #cacccf;
+		}
+			
+            .mainrow,
+            .simple,
+            .row,
+            .grid,
+            .mastergrid {
+                grid-template-columns: 1fr 1fr;
+				border-radius: 8px;
+            }
+
+            .head {
+                flex-wrap: wrap;
+            }
+        }
+
 
         /* ---------- Card / kotak konten ---------- */
         .card {
-            background: #fff;
-            border: 1px solid var(--line);
-            border-radius: 12px;
+            /*
+				background: rgba(30, 30, 36, 0.72)#121418;
+				border: 1px solid rgba(255, 255, 255, 0.08);
+				border-radius: 12px;
+				padding: 16px;
+				margin: 14px 0;*/
+			
+			background: #121418;
+			border: 1px solid #252A33;
+			border-radius: 14px;
+			padding: 14px;
+			box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+			
+			
+        }
+		
+		.card-log {
+					/*background: var(--glass);
+					backdrop-filter: blur(10px);
+						-webkit-backdrop-filter: blur(10px);
+					border: 2px solid var(--line);
+					border-radius: 12px;*/
             padding: 16px;
             margin: 14px 0;
+			background: rgba(30, 30, 36, 0.72);
+					/*backdrop-filter: blur(16px);
+						-webkit-backdrop-filter: blur(16px);*/
+			border: 1px solid rgba(255, 255, 255, 0.08);
+			border-radius: 12px;
+					/*padding: 2.5rem;*/
+			box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
         }
 
         .subsection {
@@ -74,7 +169,17 @@
             border-radius: 9px;
             padding: 12px;
             margin: 12px 0;
+			background: rgba(30, 30, 36, 0.72);
         }
+		
+		.rows {
+			background: transparent;
+			/*padding: 2px 0;*/
+		}
+		
+		/*.rows	{
+			background: transparent;
+		}*/
 
         /* ---------- Layout grid ---------- */
         .grid,
@@ -82,6 +187,7 @@
             display: grid;
             gap: 8px;
             grid-template-columns: 1fr 1fr;
+			border-radius: 8px;
         }
 
         .mainrow {
@@ -93,13 +199,32 @@
             grid-template-columns: 1fr 1fr 1fr auto;
         }
 
-        .row {
+        /*.row {
             margin: 10px 0;
             padding: 9px;
-            background: #f8fafc;
+            background: #1B1E24;
             border-radius: 8px;
             align-items: end;
-        }
+        }*/
+		
+		.row {
+			margin: 10px 0;
+			padding: 12px;
+			background: #1B1E24;
+			border: 1px solid #2A2F38;
+			border-radius: 10px;
+			align-items: end;
+
+			transition:
+				border-color 0.2s ease,
+				background 0.2s ease,
+				box-shadow 0.2s ease;
+		}
+
+		.row:hover {
+			border-color: #3B4554;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+		}
 
         /* ---------- Label dan input ---------- */
         label {
@@ -117,7 +242,8 @@
             border: 1px solid #cbd5e1;
             border-radius: 7px;
             font: inherit;
-            background: white;
+            background: #282932;
+			color: #8B949E;
         }
 		
 		input[type="date"]	{
@@ -127,23 +253,36 @@
 			transition: 0.3s;
 		}
 		
+		#out	{
+			width: 100%;
+			max-width: 100%;
+			min-height: 200px;
+			box-sizing: border-box;
+			resize: vertical;
+		}
+		
 
         /* ---------- Tombol ---------- */
         button {
             padding: 10px 13px;
             border: 0;
             border-radius: 8px;
-            background: var(--ink);
-            color: white;
+            background: #0DB14B;
+            color: #F9FAFB;
             font-weight: bold;
             cursor: pointer;
             margin: 4px;
         }
 
         button.alt {
-            background: #e2e8f0;
-            color: var(--ink);
+            background: #2563EB;
+            color: #FFF;
         }
+		
+		button.logout	{
+			background: #DC3545;
+			color: #1B1E24;
+		}
 
         button.del {
             background: #fee2e2;
@@ -193,9 +332,9 @@
 
         .masterpanel {
             margin: 12px 0 18px;
-            border: 1px solid #d1d5db;
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
-            background: #f8fafc;
+            background: var(--bgr);
             padding: 12px;
         }
 
@@ -268,7 +407,408 @@
            Dropdown custom yang bisa diketik dan difilter.
         ====================================================== */
 
-        .search-dropdown {
+
+        .search-dropdown input {
+            width: 100%;
+        }
+
+/*---		UPDATED		---*/
+        
+
+.search-dropdown {
+    position: relative;
+    width: 100%;
+    z-index: 5;
+}
+
+.search-options {
+    display: none;
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    width: 100%;
+
+    background: #16181D;
+    border: 1px solid #94a3b8;
+    border-radius: 7px;
+	color: #E2E8F0;
+
+    max-height: 123px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    z-index: 9999;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.search-option {
+    padding: 10px;
+    min-height: 41px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+	color: #8B949E;
+}
+
+.search-option:hover {
+    background: #16181D;
+	color: #E2E8F0;
+}
+
+/* ----- */
+
+        .search-empty {
+            padding: 10px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+       
+        
+		
+.app-footer {
+    text-align: center;
+    padding: 25px 15px 20px;
+    margin-top: 30px;
+    color: #a0a8b5;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+.footer-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, #64748b, #38bdf8);
+    margin: 0 auto 18px;
+    border-radius: 2px;
+}
+
+.footer-brand {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #7dd3fc;
+    margin-bottom: 8px;
+}
+
+.footer-copyright {
+    color: #64748b;
+    margin-bottom: 5px;
+}
+
+.footer-version {
+    font-size: 10px;
+    color: #64748b;
+}
+
+/* ---------- Row collapse + paired row actions ---------- */
+.row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: max-content;
+}
+
+.row-actions button {
+    margin: 0;
+}
+
+.row.is-collapsed {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+}
+
+.row.is-collapsed > div:not(.row-actions):not(.row-summary) {
+    display: none;
+}
+
+.row-summary {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #334155;
+    padding: 5px 8px;
+}
+
+.row-summary[hidden] {
+    display: none;
+}
+
+.row.is-collapsed .row-summary {
+    display: block;
+}
+
+.collapse-row {
+    min-width: 38px;
+    padding: 8px 10px;
+}
+
+@media (max-width: 700px) {
+    .row.is-collapsed {
+        grid-template-columns: 1fr auto auto;
+    }
+}
+
+		
+        /* ---------- Warna utama ---------- */
+        /*:root {
+            --blue: #2563eb;
+            --ink: #172033;
+            --muted: #64748b;
+            --line: #dbe2ea;
+            --bg: #f3f6fa;
+        }
+
+        /* ---------- Pengaturan umum ---------- */
+        /* {
+            box-sizing: border-box;
+        }
+
+        body {
+            font: 16px Arial, sans-serif;
+            background: url('web background.jpg');
+			background-size:100%;
+			background-repeat: no-repeat;
+			background-attachment: fixed;
+            color: var(--ink);
+            max-width: 1100px;
+            margin: 22px auto;
+            padding: 0 15px;
+        }
+
+        h1 {
+            font-size: 25px;
+			color: #7dd3fc;
+        }
+		
+		p	{
+			color: #cacccf;
+		}
+
+        h2 {
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        h3 {
+            font-size: 16px;
+        }
+
+        /* ---------- Card / kotak konten ---------- */
+        /*.card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 14px 0;
+        }
+
+        .subsection {
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 12px;
+            margin: 12px 0;
+        }
+
+        /* ---------- Layout grid ---------- */
+        /*.grid,
+        .row {
+            display: grid;
+            gap: 8px;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .mainrow {
+            grid-template-columns:
+                1fr 1fr .7fr 1.2fr 1.2fr .8fr auto;
+        }
+
+        .simple {
+            grid-template-columns: 1fr 1fr 1fr auto;
+        }
+
+        .row {
+            margin: 10px 0;
+            padding: 9px;
+            background: #f8fafc;
+            border-radius: 8px;
+            align-items: end;
+        }
+
+        /* ---------- Label dan input ---------- */
+        /*label {
+            font-size: 12px;
+            font-weight: bold;
+            display: block;
+            margin: 5px 0;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+            background: white;
+        }
+		
+		input[type="date"]	{
+			border-radius: 10px;
+			padding: 10px 12px;
+			font-size: 15px;
+			transition: 0.3s;
+		}
+		
+
+        /* ---------- Tombol ---------- */
+        /*button {
+            padding: 10px 13px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--ink);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button.alt {
+            background: #e2e8f0;
+            color: var(--ink);
+        }
+
+        button.del {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* ---------- Header menu laporan ---------- */
+        /*.head {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .head input {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        /* ---------- Preview laporan ---------- */
+        /*textarea {
+            min-height: 350px;
+            font-family: monospace;
+            white-space: pre;
+        }
+
+        /* ---------- Pesan status ---------- */
+        /*#msg,
+        #dbmsg {
+            color: #475569;
+        }
+
+        .note {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        /* =====================================================
+           MASTER DATA
+        ====================================================== */
+
+        /*.masterpanel {
+            margin: 12px 0 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: #f8fafc;
+            padding: 12px;
+        }
+
+        .masterpanel summary {
+            cursor: pointer;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .mastercontent {
+            padding-top: 12px;
+        }
+
+        .mastergrid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .masterbox {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px;
+            background: #f8fafc;
+        }
+		
+		/* Master Data yang bisa dilipat */
+	/*	.masterbox summary {
+			cursor: pointer;
+			font-weight: bold;
+			color: #334155;
+			padding: 5px;
+		}
+
+/* Efek ketika Master Data dibuka */
+		.masterbox[open] {
+		background: #ffffff;
+		}
+
+/* Jarak isi dari judul */
+	/*	.masterbox .mastercontent {
+			padding-top: 12px;
+		}		
+
+        .masterlist {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .chip {
+            background: #e2e8f0;
+            border-radius: 20px;
+            padding: 6px 9px;
+            font-size: 13px;
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .chip button {
+            margin: 0;
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+
+        /* =====================================================
+           SEARCHABLE DROPDOWN
+           Dropdown custom yang bisa diketik dan difilter.
+        ====================================================== */
+
+      /*  .search-dropdown {
             position: relative;
             width: 100%;
         }
@@ -309,7 +849,7 @@
         }
 
         /* ---------- Tampilan HP / tablet ---------- */
-        @media (max-width: 700px) {
+     /*   @media (max-width: 700px) {
 		body {
     background: transparent;
     position: relative;

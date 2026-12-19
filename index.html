@@ -18,13 +18,17 @@
     <style>
 /* ---------- Warna utama ---------- */
         :root {
+			--textbig: #fff;
+			--textsmall: #8B949E;
             --blue: #2563eb;
             --ink: #FFF;
             --muted: #64748b;
             --line: #F9FAFB;
             --bg: #f3f6fa;
 			--bgr: rgba(30, 30, 36, 0.72);
-			
+			--bg_card: #121418;
+			--bg_box: #1B1E24;
+			--font_abu_terang: #E2E8F0;
 			--phone: /* Cahaya jingga hangat di bagian tengah-atas */
 			radial-gradient(circle at 46% 35%, rgba(245, 166, 91, 0.85) 0%, rgba(245, 166, 91, 0) 32%),
 			/* Lengkungan ungu cerah di tengah */
@@ -72,11 +76,11 @@
 
         h1 {
             font-size: 25px;
-			color: #FFF;
+			color: var(--textbig);
         }
 		
 		p	{
-			color: #8B949E;
+			color: var(--textsmall);
 		}
 
         h2 {
@@ -107,11 +111,11 @@
 }
 h1 {
             font-size: 25px;
-			color: #7dd3fc;
+			color: var(--textbig);
         }
 		
 		p	{
-			color: #cacccf;
+			color: var(--textsmall);
 		}
 			
             
@@ -327,7 +331,7 @@ h1 {
             margin: 12px 0 18px;
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 10px;
-            background: var(--bgr);
+            background: var(--bg_card);
             padding: 12px;
         }
 
@@ -348,23 +352,23 @@ h1 {
         }
 
         .masterbox {
-            border: 1px solid var(--line);
+            border: 1px solid #8B949E;
             border-radius: 10px;
             padding: 12px;
-            background: #f8fafc;
+            background: var(--bg_box);
         }
 		
 		/* Master Data yang bisa dilipat */
 		.masterbox summary {
 			cursor: pointer;
 			font-weight: bold;
-			color: #334155;
+			color: var(--font_abu_terang);
 			padding: 5px;
 		}
 
 /* Efek ketika Master Data dibuka */
 		.masterbox[open] {
-		background: #ffffff;
+		background: var(--bg_box);
 		}
 
 /* Jarak isi dari judul */
@@ -387,6 +391,7 @@ h1 {
             display: flex;
             gap: 7px;
             align-items: center;
+			color: #000;
         }
 
         .chip button {

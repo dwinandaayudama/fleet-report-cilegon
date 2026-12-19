@@ -960,19 +960,19 @@ h1 {
 
 <body>
 
-<div class="card" id="loginPanel">
+<div class="card-log" id="loginPanel">
     <h2>Login Cloud Master Data</h2>
 
     <label>Email</label>
     <input id="loginEmail" type="email"
-           placeholder="Email akun Supabase">
+           placeholder="Example@email.com">
 
     <label>Password</label>
     <input id="loginPassword" type="password"
-           placeholder="Password akun Supabase">
+           placeholder="***">
 
     <button onclick="loginSupabase()">LOGIN</button>
-    <button class="alt" onclick="window.logoutSupabase()">LOGOUT</button>
+    <button class="logout" onclick="window.logoutSupabase()">LOGOUT</button>
 
     <p id="authMsg"></p>
 </div>
@@ -1116,9 +1116,9 @@ h1 {
 
                     <button
                         class="alt"
+                        RESTORE MASTER DATA
                         onclick="document.getElementById('importFile').click()"
                     >
-                        RESTORE MASTER DATA
                     </button>
 
                     <input
@@ -1738,13 +1738,9 @@ document.getElementById('masterDetails').open = true;
 
                         // Ketika pilihan diklik.
                         option.addEventListener('mousedown', function(event) {
-
                             event.preventDefault();
-
                             input.value = item;
-
                             popup.style.display = 'none';
-
                         });
 
                         popup.appendChild(option);
@@ -1753,8 +1749,10 @@ document.getElementById('masterDetails').open = true;
 
                 }
 
-                // Tampilkan daftar.
+                // Tampilkan daftar; popup menampilkan sekitar 3 baris lalu scroll.
                 popup.style.display = 'block';
+                popup.style.width = '100%';
+               
 
             }
 
@@ -1774,7 +1772,7 @@ document.getElementById('masterDetails').open = true;
 
                 setTimeout(() => {
                     popup.style.display = 'none';
-                }, 150);
+                }, 180);
 
             });
 
@@ -1839,7 +1837,7 @@ document.getElementById('masterDetails').open = true;
                 addFleet(card);
             };
 
-            head.appendChild(addButton);
+            // Tombol + Unit dipindahkan ke bawah area baris input.
 
 
             // Tombol hapus menu.
@@ -1861,6 +1859,8 @@ document.getElementById('masterDetails').open = true;
 
             card.appendChild(head);
             card.appendChild(rows);
+            addButton.className = 'alt add-fleet-button';
+            card.appendChild(addButton);
 
             sections.appendChild(card);
 
@@ -1875,8 +1875,63 @@ document.getElementById('masterDetails').open = true;
         }
 
 
+        // Menampilkan ringkasan baris saat baris dilipat.
+        function updateRowSummary(row) {
+            const summary = row.querySelector('.row-summary');
+            const values = [...row.querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean);
+            summary.textContent = values.length ? values.join(' • ') : 'Baris input (belum diisi)';
+        }
+
+        function setRowCollapsed(row, collapsed) {
+            row.classList.toggle('is-collapsed', collapsed);
+            const summary = row.querySelector('.row-summary');
+            if (summary) summary.hidden = !collapsed;
+            const button = row.querySelector('.collapse-row');
+            if (button) {
+                button.textContent = collapsed ? '↗' : '✓';
+                button.title = collapsed ? 'Buka kembali baris' : 'Lipat baris setelah selesai';
+                button.setAttribute('aria-expanded', String(!collapsed));
+            }
+            updateRowSummary(row);
+        }
+
+        function addRowActions(row, deleteButton) {
+            const actions = document.createElement('div');
+            actions.className = 'row-actions';
+
+            const collapseButton = document.createElement('button');
+            collapseButton.className = 'alt collapse-row';
+            collapseButton.type = 'button';
+            collapseButton.textContent = '✓';
+            collapseButton.title = 'Lipat baris setelah selesai';
+
+            collapseButton.onclick = () => {
+                saveData();
+                setRowCollapsed(
+                    row,
+                    !row.classList.contains('is-collapsed')
+                );
+            };
+
+            const summary = document.createElement('div');
+            summary.className = 'row-summary';
+            summary.hidden = true;
+
+            actions.appendChild(deleteButton);
+            actions.appendChild(collapseButton);
+            row.appendChild(actions);
+            row.appendChild(summary);
+
+            row.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', () => updateRowSummary(row));
+                input.addEventListener('change', () => updateRowSummary(row));
+            });
+
+            updateRowSummary(row);
+        }
+
         // Membuat satu baris input armada.
-        function addFleet(card, values = []) {
+        function addFleet(card, values = [], collapsed = false) {
 
             let row = document.createElement('div');
 
@@ -1965,19 +2020,23 @@ document.getElementById('masterDetails').open = true;
             deleteButton.onclick = () => {
                 row.remove();
             };
+            // Tombol hapus dan centang diletakkan berdampingan di ujung baris.
+            addRowActions(row, deleteButton);
 
-            row.appendChild(deleteButton);
+// Pulihkan status lipatan saat data dimuat.
+			setRowCollapsed(row, collapsed);
 
+// Masukkan baris ke menu laporan.
 
-            // Masukkan baris ke menu laporan.
-            card.querySelector('.rows').appendChild(row);
+			card.querySelector('.rows').appendChild(row);
+
 
         }
 
 
         // Membuat baris input sederhana.
         // Digunakan untuk Antri Muat, Box/WB, dan B-Up Bak.
-        function addSimple(id, names, keys, values = []) {
+        function addSimple(id, names, keys, values = [], collapsed = false) {
 
             let row = document.createElement('div');
 
@@ -2030,7 +2089,8 @@ document.getElementById('masterDetails').open = true;
                 row.remove();
             };
 
-            row.appendChild(deleteButton);
+            addRowActions(row, deleteButton);
+            setRowCollapsed(row, collapsed);
 
 
             // Masukkan baris ke bagian yang ditentukan.
@@ -2309,24 +2369,18 @@ document.getElementById('masterDetails').open = true;
 
                     title: card.querySelector('.title').value,
 
-                    rows: getRows(
-                        card.querySelector('.rows')
-                    )
+                    rows: getRows(card.querySelector('.rows')),
+                    collapsedRows: [...card.querySelectorAll('.rows .row')].map(row => row.classList.contains('is-collapsed'))
 
                 })),
 
                 // Bagian laporan lainnya.
-                antri: getRows(
-                    document.getElementById('antri')
-                ),
-
-                wb: getRows(
-                    document.getElementById('wb')
-                ),
-
-                bak: getRows(
-                    document.getElementById('bak')
-                )
+                antri: getRows(document.getElementById('antri')),
+                antriCollapsed: [...document.querySelectorAll('#antri .row')].map(row => row.classList.contains('is-collapsed')),
+                wb: getRows(document.getElementById('wb')),
+                wbCollapsed: [...document.querySelectorAll('#wb .row')].map(row => row.classList.contains('is-collapsed')),
+                bak: getRows(document.getElementById('bak')),
+                bakCollapsed: [...document.querySelectorAll('#bak .row')].map(row => row.classList.contains('is-collapsed'))
 
             };
 
@@ -2385,10 +2439,8 @@ document.getElementById('masterDetails').open = true;
 
                 let card = sections.lastElementChild;
 
-                (sectionData.rows || []).forEach(values => {
-
-                    addFleet(card, values);
-
+                (sectionData.rows || []).forEach((values, index) => {
+                    addFleet(card, values, true);
                 });
 
             });
@@ -2409,12 +2461,9 @@ document.getElementById('masterDetails').open = true;
                         ? ['units', 'drivers', 'cities']
                         : ['units', 'drivers'];
 
-                    addSimple(
-                        id,
-                        names,
-                        keys,
-                        values
-                    );
+                    const collapsedKey = id + 'Collapsed';
+                    const rowIndex = (data[id] || []).indexOf(values);
+                    addSimple(id, names, keys, values, true);
 
                 });
 
